@@ -1,0 +1,272 @@
+<div class="container-fluid p-4">
+
+  <!-- Encabezado -->
+  <div class="mb-4">
+    <h2 class="fw-bold">Dashboard</h2>
+    <p class="text-muted mb-0">
+      Resumen general de la plataforma TechBox
+    </p>
+  </div>
+
+  <!-- Cargando -->
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2">Cargando información...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !cargando" class="alert alert-danger">
+    {{ error }}
+
+    <button
+      class="btn btn-sm btn-outline-danger ms-3"
+      (click)="obtenerResumen()">
+      Reintentar
+    </button>
+  </div>
+
+  <!-- Contenido del Dashboard -->
+  <div *ngIf="resumen && !cargando">
+
+    <!-- Tarjetas principales -->
+    <div class="row g-3">
+
+      <!-- Usuarios -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted mb-1">Usuarios registrados</p>
+                <h3 class="fw-bold mb-0">
+                  {{ resumen.usuarios.total }}
+                </h3>
+                <small class="text-success">
+                  {{ resumen.usuarios.activos }} activos
+                </small>
+              </div>
+
+              <div class="fs-1 text-primary">
+                <i class="bi bi-people-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productos -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted mb-1">Productos registrados</p>
+                <h3 class="fw-bold mb-0">
+                  {{ resumen.productos.total }}
+                </h3>
+                <small class="text-success">
+                  {{ resumen.productos.activos }} activos
+                </small>
+              </div>
+
+              <div class="fs-1 text-success">
+                <i class="bi bi-box-seam-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pedidos -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted mb-1">Total de pedidos</p>
+                <h3 class="fw-bold mb-0">
+                  {{ resumen.ventas.total_pedidos }}
+                </h3>
+                <small class="text-muted">
+                  Pedidos registrados
+                </small>
+              </div>
+
+              <div class="fs-1 text-warning">
+                <i class="bi bi-cart-check-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ingresos -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <p class="text-muted mb-1">Ingresos totales</p>
+                <h3 class="fw-bold mb-0">
+                  S/ {{ resumen.ventas.ingresos_totales | number:'1.2-2' }}
+                </h3>
+                <small class="text-muted">
+                  Ticket promedio:
+                  S/ {{ resumen.ventas.ticket_promedio | number:'1.2-2' }}
+                </small>
+              </div>
+
+              <div class="fs-1 text-info">
+                <i class="bi bi-currency-dollar"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Resumen de inventario -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+
+            <h5 class="fw-bold mb-4">
+              <i class="bi bi-clipboard-data me-2"></i>
+              Resumen de inventario
+            </h5>
+
+            <div class="row g-3">
+
+              <div class="col-6 col-md">
+                <div class="p-3 bg-light rounded text-center">
+                  <h4 class="fw-bold mb-1">
+                    {{ resumen.inventario.total_productos }}
+                  </h4>
+                  <small class="text-muted">Total productos</small>
+                </div>
+              </div>
+
+              <div class="col-6 col-md">
+                <div class="p-3 bg-light rounded text-center">
+                  <h4 class="fw-bold text-success mb-1">
+                    {{ resumen.inventario.unidades_disponibles }}
+                  </h4>
+                  <small class="text-muted">Unidades disponibles</small>
+                </div>
+              </div>
+
+              <div class="col-6 col-md">
+                <div class="p-3 bg-light rounded text-center">
+                  <h4 class="fw-bold text-danger mb-1">
+                    {{ resumen.inventario.productos_agotados }}
+                  </h4>
+                  <small class="text-muted">Productos agotados</small>
+                </div>
+              </div>
+
+              <div class="col-6 col-md">
+                <div class="p-3 bg-light rounded text-center">
+                  <h4 class="fw-bold text-warning mb-1">
+                    {{ resumen.inventario.productos_stock_bajo }}
+                  </h4>
+                  <small class="text-muted">Stock bajo</small>
+                </div>
+              </div>
+
+              <div class="col-6 col-md">
+                <div class="p-3 bg-light rounded text-center">
+                  <h4 class="fw-bold text-primary mb-1">
+                    {{ resumen.inventario.productos_disponibles }}
+                  </h4>
+                  <small class="text-muted">Productos disponibles</small>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico de ingresos mensuales -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+
+            <h5 class="card-title fw-bold mb-3">
+              <i class="bi bi-bar-chart-line me-2"></i>
+              Ingresos por mes
+            </h5>
+
+            <div class="grafico-container">
+              <canvas id="graficoVentas"></canvas>
+            </div>
+
+            <div
+              *ngIf="ventasPorPeriodo.length === 0"
+              class="text-center text-muted mt-3">
+              No hay información de ventas disponible.
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico de productos más vendidos -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+
+            <h5 class="card-title fw-bold mb-3">
+              <i class="bi bi-trophy me-2"></i>
+              Productos más vendidos
+            </h5>
+
+            <div class="grafico-productos-container">
+              <canvas id="graficoProductos"></canvas>
+            </div>
+
+            <div
+              *ngIf="productosMasVendidos.length === 0"
+              class="text-center text-muted mt-3">
+              No hay información de productos vendidos disponible.
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico de pedidos por estado -->
+    <div class="row mt-4">
+      <div class="col-12 col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+
+            <h5 class="card-title fw-bold mb-3">
+              <i class="bi bi-pie-chart me-2"></i>
+              Pedidos por estado
+            </h5>
+
+            <div class="grafico-pedidos-container">
+              <canvas id="graficoPedidos"></canvas>
+            </div>
+
+            <div
+              *ngIf="pedidosPorEstado.length === 0"
+              class="text-center text-muted mt-3">
+              No hay información de pedidos disponible.
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

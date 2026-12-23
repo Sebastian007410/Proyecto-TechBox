@@ -1,0 +1,166 @@
+<div class="login-page">
+
+  <div class="login-wrapper">
+
+    <!-- Panel izquierdo -->
+    <section class="login-brand">
+
+      <div class="brand-content">
+
+        <div class="brand-logo">
+          <i class="bi bi-cpu-fill"></i>
+          <span>TechBox <strong>Perú</strong></span>
+        </div>
+
+        <div class="brand-message">
+          <span class="brand-tag">TECNOLOGÍA A TU ALCANCE</span>
+
+          <h1>
+            El futuro de la tecnología
+            <span>está aquí.</span>
+          </h1>
+
+          <p>
+            Encuentra los mejores productos tecnológicos
+            y disfruta de una experiencia de compra
+            rápida, segura y sencilla.
+          </p>
+        </div>
+
+        <div class="brand-features">
+          <div>
+            <i class="bi bi-shield-check"></i>
+            <span>Compras seguras</span>
+          </div>
+
+          <div>
+            <i class="bi bi-lightning-charge"></i>
+            <span>Atención rápida</span>
+          </div>
+
+          <div>
+            <i class="bi bi-headset"></i>
+            <span>Soporte especializado</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="brand-decoration decoration-one"></div>
+      <div class="brand-decoration decoration-two"></div>
+
+      <div class="brand-footer">
+        © 2026 TechBox Perú. Todos los derechos reservados.
+      </div>
+
+    </section>
+
+    <!-- Panel derecho -->
+    <section class="login-form-section">
+
+      <div class="login-form-container">
+
+        <div class="mobile-logo">
+          <i class="bi bi-cpu-fill"></i>
+          <span>TechBox <strong>Perú</strong></span>
+        </div>
+
+        <div class="form-heading">
+          <span class="welcome-tag">BIENVENIDO DE NUEVO</span>
+
+          <h2>Iniciar sesión</h2>
+
+          <p>
+            Ingresa tus credenciales para acceder a tu cuenta.
+          </p>
+        </div>
+
+        <form (ngSubmit)="iniciarSesion()" #loginForm="ngForm">
+
+          <!-- Correo -->
+          <div class="form-group-custom">
+
+            <label for="email">Correo electrónico</label>
+
+            <div class="input-wrapper">
+              <i class="bi bi-envelope"></i>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="ejemplo@correo.com"
+                [(ngModel)]="email"
+                required
+                email
+                autocomplete="email"
+              />
+            </div>
+
+          </div>
+
+          <!-- Contraseña -->
+          <div class="form-group-custom">
+
+            <label for="password">Contraseña</label>
+
+            <div class="input-wrapper">
+              <i class="bi bi-lock"></i>
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Ingresa tu contraseña"
+                [(ngModel)]="password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+
+          </div>
+
+          <!-- Error -->
+          <div *ngIf="error" class="alert alert-danger login-error">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ error }}
+          </div>
+
+          <!-- Botón -->
+          <button
+            type="submit"
+            class="login-button"
+            [disabled]="cargando || loginForm.invalid"
+          >
+            <span>
+              {{ cargando ? 'Iniciando sesión...' : 'Ingresar a mi cuenta' }}
+            </span>
+
+            <i
+              class="bi"
+              [ngClass]="cargando ? 'bi-arrow-repeat' : 'bi-arrow-right'"
+            ></i>
+          </button>
+
+        </form>
+
+        <!-- Registro -->
+        <div class="register-section">
+          <span>¿Todavía no tienes una cuenta?</span>
+
+          <a routerLink="/register">
+            Regístrate aquí
+          </a>
+        </div>
+
+        <div class="login-security">
+          <i class="bi bi-shield-lock"></i>
+          <span>Tu información está protegida</span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+</div>

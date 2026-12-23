@@ -1,0 +1,129 @@
+/* Contenedor principal */
+.container-fluid {
+  max-width: 1600px;
+}
+
+/* Título */
+h2 {
+  color: #172337;
+  font-size: 1.7rem;
+}
+
+/* Tarjetas */
+.card {
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+}
+
+.card-body {
+  padding: 22px;
+}
+
+/* Indicadores */
+.card-body h3 {
+  font-size: 1.7rem;
+  color: #172337;
+}
+
+.card-body p {
+  font-size: 0.9rem;
+}
+
+/* Inventario */
+.bg-light {
+  background-color: #f5f7fa !important;
+}
+
+.card h5 {
+  color: #172337;
+}
+
+/* Contenedor de gráficos */
+.grafico-container,
+.grafico-productos-container,
+.grafico-pedidos-container {
+  position: relative;
+  width: 100%;
+  margin-top: 15px;
+}
+
+/* Gráfico de ingresos */
+.grafico-container {
+  height: 350px;
+}
+
+/* Gráfico de productos */
+.grafico-productos-container {
+  height: 380px;
+}
+
+/* Gráfico de pedidos */
+.grafico-pedidos-container {
+  height: 320px;
+  max-width: 550px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Canvas */
+canvas {
+  max-width: 100%;
+}
+
+/* Mensajes */
+.text-muted {
+  color: #778399 !important;
+}
+
+/* Adaptación para tablets */
+@media (max-width: 992px) {
+
+  .grafico-container {
+    height: 320px;
+  }
+
+  .grafico-productos-container {
+    height: 350px;
+  }
+
+}
+
+/* Adaptación para celulares */
+@media (max-width: 576px) {
+
+  .container-fluid {
+    padding: 15px !important;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .card-body h3 {
+    font-size: 1.4rem;
+  }
+
+  .grafico-container {
+    height: 280px;
+  }
+
+  .grafico-productos-container {
+    height: 320px;
+  }
+
+  .grafico-pedidos-container {
+    height: 280px;
+  }
+
+}
+
+

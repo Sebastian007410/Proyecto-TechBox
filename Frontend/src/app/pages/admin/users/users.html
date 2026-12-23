@@ -1,0 +1,993 @@
+<div class="container-fluid p-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Gestión de usuarios</h2>
+      <p class="text-muted mb-0">
+        Administra los usuarios registrados en TechBox Perú.
+      </p>
+    </div>
+
+    <button class="btn btn-outline-primary" (click)="obtenerUsuarios()">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Resumen -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Total de usuarios</p>
+              <h3 class="fw-bold mb-0">{{ usuarios.length }}</h3>
+            </div>
+            <i class="bi bi-people-fill fs-1 text-primary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Usuarios activos</p>
+              <h3 class="fw-bold mb-0 text-success">
+                {{ contarPorEstado('ACTIVE') }}
+              </h3>
+            </div>
+            <i class="bi bi-person-check-fill fs-1 text-success"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Usuarios bloqueados</p>
+              <h3 class="fw-bold mb-0 text-danger">
+                {{ contarPorEstado('BLOCKED') }}
+              </h3>
+            </div>
+            <i class="bi bi-person-lock fs-1 text-danger"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Cargando -->
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-muted mt-3">Cargando usuarios...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !cargando" class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+  </div>
+
+  <!-- Tabla -->
+  <div class="card border-0 shadow-sm" *ngIf="!cargando && !error">
+
+    <!-- Encabezado -->
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+      <h5 class="fw-bold mb-0">Usuarios registrados</h5>
+
+      <button
+        type="button"
+        class="btn btn-success btn-sm"
+        (click)="exportarExcel()">
+
+        <i class="bi bi-file-earmark-excel me-2"></i>
+        Exportar Excel
+
+      </button>
+
+     </div>
+
+      <!-- Buscador y filtros -->
+      <div class="row g-3 mb-4">
+
+        <!-- Búsqueda por correo -->
+        <div class="col-lg-5 col-md-12">
+          <label class="form-label fw-semibold">
+            Buscar usuario
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-white">
+              <i class="bi bi-search"></i>
+            </span>
+
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Buscar por correo electrónico..."
+              [(ngModel)]="terminoBusqueda">
+
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              *ngIf="terminoBusqueda"
+              (click)="terminoBusqueda = ''"
+              title="Limpiar búsqueda">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro por rol -->
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label fw-semibold">
+            Filtrar por rol
+          </label>
+
+          <select
+            class="form-select"
+            [(ngModel)]="filtroRol">
+
+            <option value="">Todos los roles</option>
+            <option value="1">Administrador</option>
+            <option value="2">Cliente</option>
+            <option value="3">Personal de Almacén</option>
+            <option value="4">Vendedor</option>
+          </select>
+        </div>
+
+        <!-- Filtro por estado -->
+        <div class="col-lg-3 col-md-6">
+          <label class="form-label fw-semibold">
+            Filtrar por estado
+          </label>
+
+          <select
+            class="form-select"
+            [(ngModel)]="filtroEstado">
+
+            <option value="">Todos los estados</option>
+            <option value="ACTIVE">Activo</option>
+            <option value="INACTIVE">Inactivo</option>
+            <option value="BLOCKED">Bloqueado</option>
+          </select>
+        </div>
+
+        <!-- Limpiar filtros -->
+        <div class="col-lg-1 col-md-12 d-flex align-items-end">
+          <button
+            class="btn btn-outline-secondary w-100"
+            type="button"
+            title="Limpiar filtros"
+            (click)="terminoBusqueda = ''; filtroRol = ''; filtroEstado = ''">
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Ordenamiento de usuarios -->
+      <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">
+            Ordenar usuarios por
+          </label>
+
+          <select
+            class="form-select"
+            [value]="criterioOrdenamiento"
+            (change)="cambiarOrdenamiento($any($event.target).value)">
+
+            <option value="email">Correo electrónico</option>
+            <option value="rol">Rol</option>
+            <option value="estado">Estado</option>
+
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">
+            Dirección
+          </label>
+
+          <button
+            type="button"
+            class="btn btn-outline-primary w-100"
+            (click)="alternarOrden()">
+
+            <span *ngIf="ordenAscendente">
+              <i class="bi bi-sort-alpha-down me-1"></i>
+              Ascendente
+            </span>
+
+            <span *ngIf="!ordenAscendente">
+              <i class="bi bi-sort-alpha-up me-1"></i>
+              Descendente
+            </span>
+
+          </button>
+        </div>
+
+      <!-- Tabla de usuarios -->
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Correo electrónico</th>
+              <th>Teléfono</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <!-- Usuarios paginados -->
+            <tr *ngFor="let usuario of obtenerUsuariosPaginados()">
+
+              <td class="fw-semibold">
+                #{{ usuario.id_usuario }}
+              </td>
+
+              <td>
+                <i class="bi bi-envelope me-2 text-muted"></i>
+                {{ usuario.email }}
+              </td>
+
+              <td>
+                {{ usuario.telefono || 'No registrado' }}
+              </td>
+
+              <td>
+                <span class="badge bg-primary-subtle text-primary">
+                  {{ usuario.nombre_rol || 'Sin rol' }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'bg-success': usuario.estado === 'ACTIVE',
+                    'bg-secondary': usuario.estado === 'INACTIVE',
+                    'bg-danger': usuario.estado === 'BLOCKED'
+                  }">
+
+                  {{ usuario.estado === 'ACTIVE' ? 'Activo' :
+                     usuario.estado === 'INACTIVE' ? 'Inactivo' :
+                     'Bloqueado' }}
+
+                </span>
+              </td>
+
+              
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                  <!-- Ver detalle -->
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-info"
+                    title="Ver detalle del usuario"
+                    (click)="abrirModalDetalle(usuario)">
+                    <i class="bi bi-eye me-1"></i>
+                    Ver detalle
+                  </button>
+
+                  <!-- Cambiar estado -->
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    title="Cambiar estado"
+                    (click)="abrirModalEstado(usuario)">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Estado
+                  </button>
+
+                  <!-- Cambiar rol -->
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-dark"
+                    title="Cambiar rol"
+                    (click)="abrirModalCambioRol(usuario)">
+                    <i class="bi bi-person-gear me-1"></i>
+                    Rol
+                  </button>
+
+                 </div>
+               </td>
+
+            </tr>
+
+            <!-- Sin resultados -->
+            <tr *ngIf="obtenerUsuariosFiltrados().length === 0">
+              <td colspan="6" class="text-center text-muted py-4">
+
+                <i class="bi bi-search fs-4 d-block mb-2"></i>
+
+                {{
+                  terminoBusqueda || filtroRol || filtroEstado
+                    ? 'No se encontraron usuarios con los criterios seleccionados.'
+                    : 'No hay usuarios registrados.'
+                }}
+
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Contador -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <div class="text-muted small">
+          Registros encontrados:
+          <strong>{{ obtenerUsuariosFiltrados().length }}</strong>
+          de {{ usuarios.length }}
+        </div>
+
+        <div class="text-muted small">
+          <i class="bi bi-funnel me-1"></i>
+          Filtros aplicados en tiempo real
+        </div>
+
+      </div>
+
+      <!-- Paginación -->
+      <div
+        class="d-flex justify-content-center align-items-center gap-2 mt-4"
+        *ngIf="obtenerTotalPaginas() > 1">
+
+        <button
+          class="btn btn-outline-primary btn-sm"
+          [disabled]="paginaActual === 1"
+          (click)="cambiarPagina(paginaActual - 1)">
+
+          <i class="bi bi-chevron-left"></i>
+          Anterior
+        </button>
+
+        <span class="text-muted small">
+          Página {{ paginaActual }} de {{ obtenerTotalPaginas() }}
+        </span>
+
+        <button
+          class="btn btn-outline-primary btn-sm"
+          [disabled]="paginaActual === obtenerTotalPaginas()"
+          (click)="cambiarPagina(paginaActual + 1)">
+
+          Siguiente
+          <i class="bi bi-chevron-right"></i>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL PARA CAMBIAR ESTADO DEL USUARIO -->
+<!-- ====================================== -->
+
+<div
+  class="modal-backdrop-custom"
+  *ngIf="mostrarModal"
+  (click)="cerrarModalEstado()">
+
+  <div
+    class="modal-custom"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-custom-header">
+
+      <div class="d-flex align-items-center gap-3">
+
+        <div class="modal-icon">
+          <i class="bi bi-person-gear"></i>
+        </div>
+
+        <div>
+          <h5 class="fw-bold mb-1">
+            Cambiar estado del usuario
+          </h5>
+          <small class="text-muted">
+            Gestión de usuarios · TechBox
+          </small>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        [disabled]="actualizandoEstado"
+        (click)="cerrarModalEstado()">
+      </button>
+
+    </div>
+
+    <div
+      class="modal-custom-body"
+      *ngIf="usuarioSeleccionado">
+
+      <h6 class="fw-bold mb-3">
+        Usuario seleccionado
+      </h6>
+
+      <div class="usuario-info">
+
+        <div class="usuario-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div>
+          <div class="fw-semibold">
+            {{ usuarioSeleccionado.email }}
+          </div>
+
+          <small class="text-muted">
+            ID de usuario: #{{ usuarioSeleccionado.id_usuario }}
+          </small>
+        </div>
+
+      </div>
+
+      <!-- Estado actual -->
+      <div class="mt-4">
+
+        <label class="form-label fw-semibold">
+          Estado actual
+        </label>
+
+        <div>
+          <span
+            class="badge"
+            [ngClass]="{
+              'bg-success': usuarioSeleccionado.estado === 'ACTIVE',
+              'bg-secondary': usuarioSeleccionado.estado === 'INACTIVE',
+              'bg-danger': usuarioSeleccionado.estado === 'BLOCKED'
+            }">
+
+            {{ usuarioSeleccionado.estado === 'ACTIVE' ? 'Activo' :
+               usuarioSeleccionado.estado === 'INACTIVE' ? 'Inactivo' :
+               'Bloqueado' }}
+
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Selección del nuevo estado -->
+      <div class="mt-4">
+
+        <label class="form-label fw-semibold">
+          Selecciona el nuevo estado
+        </label>
+
+        <div class="estado-options">
+
+          <!-- Activo -->
+          <label
+            class="estado-option"
+            [class.selected]="nuevoEstado === 'ACTIVE'">
+
+            <input
+              type="radio"
+              name="estado"
+              value="ACTIVE"
+              [(ngModel)]="nuevoEstado">
+
+            <div class="estado-option-icon text-success">
+              <i class="bi bi-person-check-fill"></i>
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Activo</div>
+              <small class="text-muted">
+                El usuario puede acceder al sistema.
+              </small>
+            </div>
+
+            <i
+              class="bi bi-check-circle-fill text-primary"
+              *ngIf="nuevoEstado === 'ACTIVE'">
+            </i>
+
+          </label>
+
+          <!-- Inactivo -->
+          <label
+            class="estado-option"
+            [class.selected]="nuevoEstado === 'INACTIVE'">
+
+            <input
+              type="radio"
+              name="estado"
+              value="INACTIVE"
+              [(ngModel)]="nuevoEstado">
+
+            <div class="estado-option-icon text-secondary">
+              <i class="bi bi-person-x-fill"></i>
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Inactivo</div>
+              <small class="text-muted">
+                Se deshabilita temporalmente el acceso.
+              </small>
+            </div>
+
+            <i
+              class="bi bi-check-circle-fill text-primary"
+              *ngIf="nuevoEstado === 'INACTIVE'">
+            </i>
+
+          </label>
+
+          <!-- Bloqueado -->
+          <label
+            class="estado-option"
+            [class.selected]="nuevoEstado === 'BLOCKED'">
+
+            <input
+              type="radio"
+              name="estado"
+              value="BLOCKED"
+              [(ngModel)]="nuevoEstado">
+
+            <div class="estado-option-icon text-danger">
+              <i class="bi bi-person-lock"></i>
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Bloqueado</div>
+              <small class="text-muted">
+                Se restringe el acceso al usuario.
+              </small>
+            </div>
+
+            <i
+              class="bi bi-check-circle-fill text-primary"
+              *ngIf="nuevoEstado === 'BLOCKED'">
+            </i>
+
+          </label>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="modal-custom-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        [disabled]="actualizandoEstado"
+        (click)="cerrarModalEstado()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="actualizandoEstado ||
+                    !usuarioSeleccionado ||
+                    nuevoEstado === usuarioSeleccionado.estado"
+        (click)="guardarEstado()">
+
+        <span
+          *ngIf="actualizandoEstado"
+          class="spinner-border spinner-border-sm me-2">
+        </span>
+
+        <i
+          class="bi bi-check-lg me-1"
+          *ngIf="!actualizandoEstado">
+        </i>
+
+        {{ actualizandoEstado ? 'Guardando...' : 'Guardar cambios' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL PARA CAMBIAR ROL DEL USUARIO    -->
+<!-- ====================================== -->
+
+<div
+  class="modal-backdrop-custom"
+  *ngIf="mostrarModalRol"
+  (click)="cerrarModalRol()">
+
+  <div
+    class="modal-custom"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-custom-header">
+
+      <div class="d-flex align-items-center gap-3">
+
+        <div class="modal-icon">
+          <i class="bi bi-person-badge"></i>
+        </div>
+
+        <div>
+          <h5 class="fw-bold mb-1">
+            Cambiar rol del usuario
+          </h5>
+          <small class="text-muted">
+            Gestión de permisos · TechBox
+          </small>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        [disabled]="actualizandoRol"
+        (click)="cerrarModalRol()">
+      </button>
+
+    </div>
+
+    <div
+      class="modal-custom-body"
+      *ngIf="usuarioSeleccionado">
+
+      <h6 class="fw-bold mb-3">
+        Usuario seleccionado
+      </h6>
+
+      <div class="usuario-info">
+
+        <div class="usuario-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div>
+          <div class="fw-semibold">
+            {{ usuarioSeleccionado.email }}
+          </div>
+
+          <small class="text-muted">
+            ID de usuario: #{{ usuarioSeleccionado.id_usuario }}
+          </small>
+        </div>
+
+      </div>
+
+      <!-- Rol actual -->
+      <div class="mt-4">
+
+        <label class="form-label fw-semibold">
+          Rol actual
+        </label>
+
+        <div>
+          <span class="badge bg-primary-subtle text-primary">
+            {{ usuarioSeleccionado.nombre_rol || 'Sin rol' }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Selección del nuevo rol -->
+      <div class="mt-4">
+
+        <label class="form-label fw-semibold">
+          Selecciona el nuevo rol
+        </label>
+
+        <div class="estado-options">
+
+          <label
+            class="estado-option"
+            *ngFor="let rol of roles"
+            [class.selected]="nuevoRol === rol.id">
+
+            <input
+              type="radio"
+              name="rol"
+              [value]="rol.id"
+              [(ngModel)]="nuevoRol">
+
+            <div class="estado-option-icon text-primary">
+              <i
+                class="bi"
+                [ngClass]="{
+                  'bi-shield-lock-fill': rol.id === 1,
+                  'bi-person-fill': rol.id === 2,
+                  'bi-box-seam-fill': rol.id === 3,
+                  'bi-person-workspace': rol.id === 4
+                }">
+              </i>
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="fw-semibold">
+                {{ rol.nombre }}
+              </div>
+
+              <small class="text-muted">
+                {{ rol.id === 1 ? 'Acceso completo a la administración.' :
+                   rol.id === 2 ? 'Acceso a las funciones de compra.' :
+                   rol.id === 3 ? 'Gestión de inventario y almacén.' :
+                   'Gestión de ventas y pedidos.' }}
+              </small>
+            </div>
+
+            <i
+              class="bi bi-check-circle-fill text-primary"
+              *ngIf="nuevoRol === rol.id">
+            </i>
+
+          </label>
+
+        </div>
+
+      </div>
+
+      <!-- Advertencia -->
+      <div class="alert alert-warning small mt-3 mb-0">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Cambiar el rol modificará los permisos de acceso del usuario.
+      </div>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="modal-custom-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        [disabled]="actualizandoRol"
+        (click)="cerrarModalRol()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="actualizandoRol ||
+                    !usuarioSeleccionado ||
+                    nuevoRol === usuarioSeleccionado.id_rol"
+        (click)="guardarRol()">
+
+        <span
+          *ngIf="actualizandoRol"
+          class="spinner-border spinner-border-sm me-2">
+        </span>
+
+        <i
+          class="bi bi-check-lg me-1"
+          *ngIf="!actualizandoRol">
+        </i>
+
+        {{ actualizandoRol ? 'Guardando...' : 'Guardar cambios' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL DE ACTUALIZACIÓN EXITOSA         -->
+<!-- ====================================== -->
+
+<div
+  class="modal-backdrop-custom"
+  *ngIf="mostrarModalExito"
+  (click)="cerrarModalExito()">
+
+  <div
+    class="modal-exito-custom"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-exito-icon">
+      <i class="bi bi-check-lg"></i>
+    </div>
+
+    <h5 class="fw-bold text-center mb-2">
+      ¡Actualización exitosa!
+    </h5>
+
+    <p class="text-muted text-center mb-4">
+      {{ mensajeExito }}
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-primary w-100"
+      (click)="cerrarModalExito()">
+
+      <i class="bi bi-check-circle me-2"></i>
+      Aceptar
+
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MODAL PARA VER DETALLE DEL USUARIO     -->
+<!-- ====================================== -->
+
+<div
+  class="modal-backdrop-custom"
+  *ngIf="mostrarModalDetalle"
+  (click)="cerrarModalDetalle()">
+
+  <div
+    class="modal-custom"
+    (click)="$event.stopPropagation()">
+
+    <!-- Encabezado -->
+    <div class="modal-custom-header">
+
+      <div class="d-flex align-items-center gap-3">
+
+        <div class="modal-icon">
+          <i class="bi bi-person-vcard"></i>
+        </div>
+
+        <div>
+          <h5 class="fw-bold mb-1">Detalle del usuario</h5>
+          <small class="text-muted">
+            Información registrada en TechBox
+          </small>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        (click)="cerrarModalDetalle()">
+      </button>
+
+    </div>
+
+    <!-- Información del usuario -->
+    <div
+      class="modal-custom-body"
+      *ngIf="usuarioDetalle">
+
+      <div class="text-center mb-4">
+
+        <div class="usuario-avatar mx-auto mb-3">
+          <i class="bi bi-person-fill"></i>
+        </div>
+
+        <h5 class="fw-bold mb-1">
+          {{ usuarioDetalle.email }}
+        </h5>
+
+        <span class="text-muted small">
+          Usuario #{{ usuarioDetalle.id_usuario }}
+        </span>
+
+      </div>
+
+      <hr>
+
+      <!-- Correo electrónico -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-envelope me-2 text-primary"></i>
+          Correo electrónico
+        </label>
+        <p class="form-control bg-light mb-0">
+          {{ usuarioDetalle.email }}
+        </p>
+      </div>
+
+      <!-- Teléfono -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-telephone me-2 text-primary"></i>
+          Teléfono
+        </label>
+        <p class="form-control bg-light mb-0">
+          {{ usuarioDetalle.telefono || 'No registrado' }}
+        </p>
+      </div>
+
+      <!-- Rol -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-person-badge me-2 text-primary"></i>
+          Rol asignado
+        </label>
+        <p class="form-control bg-light mb-0">
+          {{ usuarioDetalle.nombre_rol || 'Sin rol' }}
+        </p>
+      </div>
+
+      <!-- Estado -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold">
+          <i class="bi bi-shield-check me-2 text-primary"></i>
+          Estado de la cuenta
+        </label>
+
+        <div>
+          <span
+            class="badge fs-6"
+            [ngClass]="{
+              'bg-success': usuarioDetalle.estado === 'ACTIVE',
+              'bg-secondary': usuarioDetalle.estado === 'INACTIVE',
+              'bg-danger': usuarioDetalle.estado === 'BLOCKED'
+            }">
+
+            {{ usuarioDetalle.estado === 'ACTIVE' ? 'Activo' :
+               usuarioDetalle.estado === 'INACTIVE' ? 'Inactivo' :
+               'Bloqueado' }}
+
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="modal-custom-footer">
+
+      <button
+        type="button"
+        class="btn btn-primary w-100"
+        (click)="cerrarModalDetalle()">
+
+        <i class="bi bi-x-circle me-2"></i>
+        Cerrar
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+

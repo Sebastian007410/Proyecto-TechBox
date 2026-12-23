@@ -1,0 +1,233 @@
+/* Estructura general */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.admin-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #f4f6f9;
+}
+
+/* Menú lateral */
+.admin-sidebar {
+  width: 250px;
+  min-width: 250px;
+  min-height: 100vh;
+  background-color: #172337;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Encabezado del menú */
+.sidebar-header {
+  padding: 25px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h4 {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.sidebar-header small {
+  display: block;
+  margin-top: 6px;
+  color: #aab5c5;
+}
+
+/* Opciones del menú */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 12px;
+  flex: 1;
+}
+
+.menu-title {
+  color: #8290a5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 20px 10px 10px;
+}
+
+.sidebar-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 5px;
+  color: #cbd3df;
+  text-decoration: none;
+  border-radius: 7px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.sidebar-menu a i {
+  font-size: 17px;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+  background-color: #263c5a;
+  color: #ffffff;
+}
+
+.sidebar-menu .disabled-link {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Parte inferior del menú */
+.sidebar-footer {
+  padding: 18px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  color: #ffffff;
+  background-color: #263c5a;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.logout-button:hover {
+  background-color: #344f73;
+}
+
+/* Contenido principal */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Barra superior */
+.admin-topbar {
+  min-height: 75px;
+  padding: 15px 30px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.admin-topbar h5 {
+  color: #263445;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #344054;
+  font-size: 14px;
+}
+
+/* Área del Dashboard */
+.admin-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 25px;
+  overflow-x: hidden;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  .admin-sidebar {
+    width: 200px;
+    min-width: 200px;
+  }
+
+  .admin-topbar {
+    padding: 15px;
+  }
+
+  .admin-content {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 576px) {
+  .admin-sidebar {
+    width: 65px;
+    min-width: 65px;
+  }
+
+  .sidebar-header {
+    padding: 20px 8px;
+    text-align: center;
+  }
+
+  .sidebar-header h4 {
+    font-size: 0;
+  }
+
+  .sidebar-header h4 i {
+    font-size: 24px;
+    margin: 0 !important;
+  }
+
+  .sidebar-header small,
+  .menu-title,
+  .sidebar-menu a:not(.active),
+  .sidebar-menu a:not(.active) {
+    display: none;
+  }
+
+  .sidebar-menu {
+    padding: 12px 5px;
+  }
+
+  .sidebar-menu a {
+    justify-content: center;
+    padding: 12px 5px;
+  }
+
+  .sidebar-menu a i {
+    font-size: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 8px 5px;
+  }
+
+  .logout-button {
+    justify-content: center;
+    padding: 12px 5px;
+    font-size: 0;
+  }
+
+  .logout-button i {
+    font-size: 20px;
+  }
+
+  .admin-user span {
+    display: none;
+  }
+
+  .admin-topbar {
+    padding: 12px;
+  }
+}

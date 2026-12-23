@@ -1,0 +1,152 @@
+<div class="container-fluid p-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Gestión de productos</h2>
+      <p class="text-muted mb-0">
+        Administra los productos registrados en TechBox Perú.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      (click)="obtenerProductos()">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Resumen -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Total de productos</p>
+              <h3 class="fw-bold mb-0">{{ productos.length }}</h3>
+            </div>
+            <i class="bi bi-box-seam fs-1 text-primary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Productos registrados</p>
+              <h3 class="fw-bold mb-0 text-success">{{ productos.length }}</h3>
+            </div>
+            <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Catálogo</p>
+              <h3 class="fw-bold mb-0 text-info">TechBox</h3>
+            </div>
+            <i class="bi bi-shop fs-1 text-info"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Cargando -->
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-muted mt-3">Cargando productos...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !cargando" class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+  </div>
+
+  <!-- Tabla de productos -->
+  <div class="card border-0 shadow-sm" *ngIf="!cargando && !error">
+
+    <div class="card-header bg-white py-3">
+      <h5 class="fw-bold mb-0">Productos registrados</h5>
+    </div>
+
+    <div class="card-body">
+
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Marca</th>
+              <th>Categoría</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let producto of productos">
+
+              <td class="fw-semibold">
+                #{{ producto.id_producto }}
+              </td>
+
+              <td>
+                {{ producto.nombre }}
+              </td>
+
+              <td class="fw-semibold text-success">
+                S/ {{ producto.precio }}
+              </td>
+
+              <td>
+                {{ producto.nombre_marca || 'No especificada' }}
+              </td>
+
+              <td>
+                {{ producto.nombre_categoria || 'No especificada' }}
+              </td>
+
+            </tr>
+
+            <tr *ngIf="productos.length === 0">
+              <td colspan="5" class="text-center text-muted py-4">
+                <i class="bi bi-box fs-3 d-block mb-2"></i>
+                No hay productos registrados.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="text-muted small mt-2">
+        Productos encontrados:
+        <strong>{{ productos.length }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
