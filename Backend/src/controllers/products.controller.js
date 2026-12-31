@@ -33,6 +33,10 @@ const getProductById = async (req, res) => {
 
         const producto = await productsService.getProductById(id);
 
+        const imagenes = await productsService.getProductImages(id);
+
+        producto.imagenes = imagenes;
+
         if (!producto) {
             return res.status(404).json({
                 mensaje: 'Producto no encontrado'
@@ -238,7 +242,7 @@ const updateProduct = async (req, res) => {
             });
         }
 
-        // Actualizar producto
+        // Actualizar producto e inventario
         const actualizado = await productsService.updateProduct(id, req.body);
 
         if (!actualizado) {
@@ -247,6 +251,29 @@ const updateProduct = async (req, res) => {
             });
         }
 
+        // Actualizar galería de imágenes
+        if (Array.isArray(req.body.imagenes)) {
+
+            const imagenesActuales = await productsService.getProductImages(id);
+
+            // Eliminar imágenes anteriores
+            for (const imagen of imagenesActuales) {
+                await productsService.deleteProductImage(
+                    id,
+                    imagen.id_imagen
+                );
+            }
+
+            // Registrar todas las imágenes nuevas
+            for (const imagen of req.body.imagenes) {
+                await productsService.addProductImage(
+                    id,
+                    imagen.url_imagen,
+                    imagen.principal
+                );
+            }
+        }
+        
         return res.status(200).json({
             mensaje: 'Producto actualizado correctamente'
         });

@@ -9,13 +9,30 @@
       </p>
     </div>
 
-    <button
-      type="button"
-      class="btn btn-outline-primary"
-      (click)="obtenerProductos()">
-      <i class="bi bi-arrow-clockwise me-2"></i>
-      Actualizar
-    </button>
+    <div class="d-flex gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        (click)="obtenerProductos()">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Actualizar
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="abrirFormulario()">
+        <i class="bi bi-plus-circle me-2"></i>
+        Nuevo producto
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensaje de éxito -->
+  <div *ngIf="mensaje" class="alert alert-success alert-dismissible fade show">
+    <i class="bi bi-check-circle-fill me-2"></i>
+    {{ mensaje }}
+    <button type="button" class="btn-close" (click)="mensaje = ''"></button>
   </div>
 
   <!-- Resumen -->
@@ -77,7 +94,7 @@
     {{ error }}
   </div>
 
-  <!-- Tabla de productos -->
+  <!-- Tabla -->
   <div class="card border-0 shadow-sm" *ngIf="!cargando && !error">
 
     <div class="card-header bg-white py-3">
@@ -85,7 +102,6 @@
     </div>
 
     <div class="card-body">
-
       <div class="table-responsive">
 
         <table class="table table-hover align-middle">
@@ -93,27 +109,52 @@
           <thead class="table-light">
             <tr>
               <th>ID</th>
+              <th>Imagen</th>
               <th>Producto</th>
+              <th>Stock</th>
               <th>Precio</th>
               <th>Marca</th>
               <th>Categoría</th>
+              <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
 
           <tbody>
 
             <tr *ngFor="let producto of productos">
-
               <td class="fw-semibold">
                 #{{ producto.id_producto }}
               </td>
 
               <td>
-                {{ producto.nombre }}
+                <img
+                  *ngIf="producto.imagenes?.length > 0"
+                  [src]="producto.imagenes[0].url_imagen"
+                  [alt]="producto.nombre_producto"
+                  style="width: 55px; height: 55px; object-fit: contain;"
+                  class="rounded border"
+                >
+
+                <i
+                  *ngIf="!producto.imagenes?.length"
+                  class="bi bi-image text-muted fs-4"
+                ></i>
+              </td>
+
+              <td>
+                {{ producto.nombre_producto }}
               </td>
 
               <td class="fw-semibold text-success">
                 S/ {{ producto.precio }}
+              </td>
+
+              <td>
+                <span class="badge"
+                  [ngClass]="producto.stock <= 0 ? 'bg-danger' : producto.stock <= producto.stock_minimo ? 'bg-warning text-dark' : 'bg-success'">
+                  {{ producto.stock ?? 0 }}
+                </span>
               </td>
 
               <td>
@@ -124,10 +165,51 @@
                 {{ producto.nombre_categoria || 'No especificada' }}
               </td>
 
+              <td>
+                <span
+                  class="badge"
+                  [ngClass]="producto.estado === 'ACTIVE' 
+                    ? 'bg-success' 
+                    : 'bg-danger'"
+                >
+                  {{ producto.estado === 'ACTIVE' ? 'ACTIVO' : 'INACTIVO' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="d-flex gap-2">
+
+                  <!-- Editar producto -->
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="editarProducto(producto)">
+                    <i class="bi bi-pencil-square"></i>
+                    Editar
+                  </button>
+
+                  <!-- Activar / Desactivar -->
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [ngClass]="producto.estado === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success'"
+                    (click)="cambiarEstadoProducto(producto)">
+
+                  <i
+                    class="bi"
+                    [ngClass]="producto.estado === 'ACTIVE' ? 'bi-toggle-off' : 'bi-toggle-on'">
+                  </i>
+
+                  {{ producto.estado === 'ACTIVE' ? 'Desactivar' : 'Activar' }}
+                </button>
+
+              </div>
+            </td>
+
             </tr>
 
             <tr *ngIf="productos.length === 0">
-              <td colspan="5" class="text-center text-muted py-4">
+              <td colspan="9" class="text-center text-muted py-4">
                 <i class="bi bi-box fs-3 d-block mb-2"></i>
                 No hay productos registrados.
               </td>
@@ -143,10 +225,443 @@
         Productos encontrados:
         <strong>{{ productos.length }}</strong>
       </div>
-
     </div>
-
   </div>
 
 </div>
 
+<!-- MODAL: REGISTRAR PRODUCTO -->
+<div
+  *ngIf="mostrarFormulario"
+  class="modal d-block"
+  tabindex="-1"
+  style="background-color: rgba(0,0,0,0.5);">
+
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+    <div class="modal-content border-0 shadow">
+
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-box-seam me-2"></i>
+            {{ modoEdicion ? 'Editar producto' : 'Registrar nuevo producto' }}
+          </h5>
+          <small>
+            {{ modoEdicion ? 'Modifica la información del producto.' : 'Completa la información del producto.' }}
+          </small>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          (click)="cerrarFormulario()">
+        </button>
+      </div>
+
+      <form #productoForm="ngForm" (ngSubmit)="registrarProducto()">
+
+        <div
+          class="modal-body p-4"
+          style="max-height: calc(90vh - 150px); overflow-y: auto;">
+
+          <div *ngIf="errorFormulario" class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ errorFormulario }}
+          </div>
+
+          <h6 class="fw-bold text-primary mb-3">
+            Información general
+          </h6>
+
+          <div class="row g-3">
+
+            <!-- SKU -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">SKU *</label>
+              <input
+                type="text"
+                class="form-control"
+                name="sku"
+                [(ngModel)]="nuevoProducto.sku"
+                placeholder="Ej. TEC-001"
+                required>
+            </div>
+
+            <!-- Nombre -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nombre del producto *</label>
+              <input
+                type="text"
+                class="form-control"
+                name="nombre_producto"
+                [(ngModel)]="nuevoProducto.nombre_producto"
+                placeholder="Nombre del producto"
+                required>
+            </div>
+
+            <!-- Descripción -->
+            <div class="col-12">
+              <label class="form-label">Descripción</label>
+              <textarea
+                class="form-control"
+                name="descripcion"
+                [(ngModel)]="nuevoProducto.descripcion"
+                rows="3"
+                placeholder="Describe las características del producto">
+              </textarea>
+            </div>
+
+            <!-- Galería de imágenes -->
+            <div class="col-12">
+
+              <label class="form-label fw-semibold">
+                Galería de imágenes del producto
+              </label>
+
+              <!-- Agregar imagen -->
+              <div class="input-group mb-3">
+                <input
+                  type="url"
+                  class="form-control"
+                  name="nuevaUrlImagen"
+                  [(ngModel)]="nuevaUrlImagen"
+                  placeholder="https://ejemplo.com/imagen.jpg">
+
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="agregarImagen()">
+                  <i class="bi bi-plus-lg me-1"></i>
+                  Agregar
+                </button>
+              </div>
+
+              <!-- Imágenes registradas -->
+              <div class="row g-3" *ngIf="imagenesProducto.length > 0">
+
+                <div
+                  class="col-6 col-md-4 col-lg-3"
+                  *ngFor="let imagen of imagenesProducto; let i = index">
+
+                  <div class="card h-100">
+
+                    <img
+                      [src]="imagen.url_imagen"
+                      class="card-img-top"
+                      style="height: 140px; object-fit: contain;"
+                      alt="Imagen del producto">
+
+                    <div class="card-body p-2 text-center">
+
+                      <span
+                        class="badge mb-2"
+                        [ngClass]="imagen.principal ? 'bg-success' : 'bg-secondary'">
+                        {{ imagen.principal ? 'Principal' : 'Secundaria' }}
+                      </span>
+
+                      <div class="d-flex justify-content-center gap-1">
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-primary"
+                          title="Establecer como principal"
+                          (click)="establecerImagenPrincipal(i)">
+                          <i class="bi bi-star"></i>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          title="Eliminar imagen"
+                          (click)="eliminarImagen(i)">
+                          <i class="bi bi-trash"></i>
+                        </button>
+
+                      </div>
+
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <small class="text-muted" *ngIf="imagenesProducto.length === 0">
+                Todavía no hay imágenes agregadas.
+              </small>
+
+            </div>
+            
+            <!-- Categoría -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Categoría *</label>
+              <select
+                class="form-select"
+                name="id_categoria"
+                [(ngModel)]="nuevoProducto.id_categoria"
+                required>
+
+                <option value="">Seleccionar categoría</option>
+
+                <option
+                  *ngFor="let categoria of categorias"
+                  [value]="categoria.id_categoria">
+                  {{ categoria.nombre_categoria }}
+                </option>
+
+              </select>
+            </div>
+
+            <!-- Marca -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Marca</label>
+              <select
+                class="form-select"
+                name="id_marca"
+                [(ngModel)]="nuevoProducto.id_marca">
+
+                <option value="">Seleccionar marca</option>
+
+                <option
+                  *ngFor="let marca of marcas"
+                  [value]="marca.id_marca">
+                  {{ marca.nombre_marca }}
+                </option>
+
+              </select>
+            </div>
+
+            <!-- Tipo -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tipo de producto</label>
+              <select
+                class="form-select"
+                name="tipo_producto"
+                [(ngModel)]="nuevoProducto.tipo_producto">
+
+                <option value="ELECTRONIC">Electrónico</option>
+                <option value="ACCESSORY">Accesorio</option>
+                <option value="VIDEO_GAME">Videojuego</option>
+                <option value="CONSOLE">Consola</option>
+
+              </select>
+            </div>
+
+            <!-- Plataforma -->
+            <div class="col-md-6">
+              <label class="form-label">Plataforma</label>
+              <input
+                type="text"
+                class="form-control"
+                name="plataforma"
+                [(ngModel)]="nuevoProducto.plataforma"
+                placeholder="Ej. PlayStation 5, PC, Xbox">
+            </div>
+
+            <!-- Modelo -->
+            <div class="col-md-6">
+              <label class="form-label">Modelo</label>
+              <input
+                type="text"
+                class="form-control"
+                name="modelo"
+                [(ngModel)]="nuevoProducto.modelo"
+                placeholder="Ej. WH-1000XM5">
+            </div>
+
+            <!-- Meses de garantía -->
+            <div class="col-md-6">
+              <label class="form-label">Meses de garantía</label>
+              <input
+                type="number"
+                class="form-control"
+                name="mes_garantia"
+                [(ngModel)]="nuevoProducto.mes_garantia"
+                min="0"
+                placeholder="Ej. 12">
+            </div>
+
+          </div>
+
+          <hr class="my-4">
+
+          <h6 class="fw-bold text-primary mb-3">
+            Información comercial e inventario
+          </h6>
+
+          <div class="row g-3">
+
+            <!-- Precio -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Precio (S/) *</label>
+              <input
+                type="number"
+                class="form-control"
+                name="precio"
+                [(ngModel)]="nuevoProducto.precio"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                required>
+            </div>
+
+            <!-- Descuento -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Descuento (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                name="descuento"
+                [(ngModel)]="nuevoProducto.descuento"
+                min="0"
+                max="100"
+                step="0.01">
+            </div>
+
+            <!-- Stock -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Stock inicial</label>
+              <input
+                type="number"
+                class="form-control"
+                name="stock"
+                [(ngModel)]="nuevoProducto.stock"
+                min="0"
+                step="1">
+            </div>
+
+            <!-- Stock mínimo -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Stock mínimo</label>
+              <input
+                type="number"
+                class="form-control"
+                name="stock_minimo"
+                [(ngModel)]="nuevoProducto.stock_minimo"
+                min="0"
+                step="1">
+            </div>
+
+          </div>
+
+          <div class="alert alert-info mt-4 mb-0">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            Los campos marcados con (*) son obligatorios.
+          </div>
+
+        </div>
+
+        <div class="modal-footer bg-light">
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="productoForm.invalid || guardando">
+
+            <span
+              *ngIf="guardando"
+              class="spinner-border spinner-border-sm me-2">
+            </span>
+
+            <i *ngIf="!guardando" class="bi bi-save me-2"></i>
+
+            {{ guardando
+              ? (modoEdicion ? 'Actualizando...' : 'Registrando...')
+              : (modoEdicion ? 'Guardar cambios' : 'Registrar producto') }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmación de estado -->
+<div
+  class="modal fade show d-block"
+  *ngIf="mostrarModalEstado"
+  tabindex="-1"
+  role="dialog"
+  style="background-color: rgba(0, 0, 0, 0.5);"
+>
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content border-0 shadow">
+
+      <div class="modal-body text-center p-4">
+
+        <div
+          class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+          [ngClass]="nuevoEstadoProducto === 'INACTIVE'
+            ? 'bg-danger-subtle text-danger'
+            : 'bg-success-subtle text-success'"
+          style="width: 75px; height: 75px;"
+        >
+          <i
+            class="bi fs-1"
+            [ngClass]="nuevoEstadoProducto === 'INACTIVE'
+              ? 'bi-exclamation-triangle'
+              : 'bi-check-circle'"
+          ></i>
+        </div>
+
+        <h5 class="fw-bold mb-2">
+          {{ nuevoEstadoProducto === 'INACTIVE'
+            ? '¿Desactivar producto?'
+            : '¿Activar producto?' }}
+        </h5>
+
+        <p class="text-muted mb-2">
+          Estás a punto de
+          {{ nuevoEstadoProducto === 'INACTIVE' ? 'desactivar' : 'activar' }}
+          el siguiente producto:
+        </p>
+
+        <h6 class="fw-bold mb-3">
+          {{ productoSeleccionado?.nombre_producto }}
+        </h6>
+
+        <p class="text-muted small">
+          {{ nuevoEstadoProducto === 'INACTIVE'
+            ? 'El producto dejará de estar disponible como producto activo.'
+            : 'El producto volverá a estar disponible como producto activo.' }}
+        </p>
+
+        <div class="d-flex justify-content-center gap-2 mt-4">
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary px-4"
+            (click)="cancelarCambioEstado()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn px-4"
+            [ngClass]="nuevoEstadoProducto === 'INACTIVE'
+              ? 'btn-danger'
+              : 'btn-success'"
+            (click)="confirmarCambioEstado()"
+          >
+            {{ nuevoEstadoProducto === 'INACTIVE'
+              ? 'Sí, desactivar'
+              : 'Sí, activar' }}
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

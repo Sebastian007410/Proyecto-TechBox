@@ -19,10 +19,13 @@ const getAllProducts = async () => {
             p.plataforma,
             p.modelo,
             p.mes_garantia,
-            p.estado
+            p.estado,
+            i.stock,
+            i.stock_minimo
         FROM Productos p
         INNER JOIN Categorias c ON p.id_categoria = c.id_categoria
         LEFT JOIN Marcas m ON p.id_marca = m.id_marca
+        LEFT JOIN Inventario i ON p.id_producto = i.id_producto
         ORDER BY p.id_producto DESC
     `);
 
@@ -48,10 +51,13 @@ const getProductById = async (id) => {
             p.plataforma,
             p.modelo,
             p.mes_garantia,
-            p.estado
+            p.estado,
+            i.stock,
+            i.stock_minimo
         FROM Productos p
         INNER JOIN Categorias c ON p.id_categoria = c.id_categoria
         LEFT JOIN Marcas m ON p.id_marca = m.id_marca
+        LEFT JOIN Inventario i ON p.id_producto = i.id_producto
         WHERE p.id_producto = ?
     `, [id]);
 
@@ -164,55 +170,105 @@ const createProduct = async (producto) => {
 
 // Actualizar un producto
 const updateProduct = async (id, producto) => {
-    const {
-        id_categoria,
-        id_marca,
-        sku,
-        nombre_producto,
-        slug,
-        descripcion,
-        precio,
-        descuento,
-        tipo_producto,
-        plataforma,
-        modelo,
-        mes_garantia
-    } = producto;
+    const connection = await db.getConnection();
 
-    const [resultado] = await db.query(
-        `UPDATE Productos
-         SET
-            id_categoria = ?,
-            id_marca = ?,
-            sku = ?,
-            nombre_producto = ?,
-            slug = ?,
-            descripcion = ?,
-            precio = ?,
-            descuento = ?,
-            tipo_producto = ?,
-            plataforma = ?,
-            modelo = ?,
-            mes_garantia = ?
-         WHERE id_producto = ?`,
-        [
+    try {
+        await connection.beginTransaction();
+
+        const {
             id_categoria,
-            id_marca || null,
+            id_marca,
             sku,
             nombre_producto,
-            slug || null,
-            descripcion || null,
+            slug,
+            descripcion,
             precio,
-            descuento ?? 0,
-            tipo_producto || 'ELECTRONIC',
-            plataforma || null,
-            modelo || null,
-            mes_garantia ?? 0,
-            id
-        ]
-    );
+            descuento,
+            tipo_producto,
+            plataforma,
+            modelo,
+            mes_garantia,
+            stock,
+            stock_minimo
+        } = producto;
 
-    return resultado.affectedRows > 0;
+        // Actualizar información del producto
+        const [resultado] = await connection.query(
+            `UPDATE Productos
+             SET
+                id_categoria = ?,
+                id_marca = ?,
+                sku = ?,
+                nombre_producto = ?,
+                slug = ?,
+                descripcion = ?,
+                precio = ?,
+                descuento = ?,
+                tipo_producto = ?,
+                plataforma = ?,
+                modelo = ?,
+                mes_garantia = ?
+             WHERE id_producto = ?`,
+            [
+                id_categoria,
+                id_marca || null,
+                sku,
+                nombre_producto,
+                slug || null,
+                descripcion || null,
+                precio,
+                descuento ?? 0,
+                tipo_producto || 'ELECTRONIC',
+                plataforma || null,
+                modelo || null,
+                mes_garantia ?? 0,
+                id
+            ]
+        );
+
+        // Verificar que el producto exista
+        if (resultado.affectedRows === 0) {
+            const [productos] = await connection.query(
+                `SELECT id_producto
+                 FROM Productos
+                 WHERE id_producto = ?`,
+                [id]
+            );
+
+            if (productos.length === 0) {
+                await connection.rollback();
+                return false;
+            }
+        }
+
+        // Actualizar inventario
+        await connection.query(
+            `INSERT INTO Inventario (
+                id_producto,
+                stock,
+                stock_minimo
+            ) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                stock = VALUES(stock),
+                stock_minimo = VALUES(stock_minimo)`,
+            [
+                id,
+                stock ?? 0,
+                stock_minimo ?? 5
+            ]
+        );
+
+        await connection.commit();
+
+        return true;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 };
 
 // Actualizar estado de un producto
