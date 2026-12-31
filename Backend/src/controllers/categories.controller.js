@@ -47,6 +47,12 @@ const createCategory = async (req, res) => {
     } catch (error) {
         console.error('Error al registrar categoría:', error.message);
 
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                mensaje: 'Ya existe una categoría con ese nombre'
+            });
+        }
+
         return res.status(500).json({
             mensaje: 'Error al registrar la categoría'
         });
@@ -132,6 +138,12 @@ const updateCategory = async (req, res) => {
 
     } catch (error) {
         console.error('Error al actualizar categoría:', error.message);
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                mensaje: 'Ya existe otra categoría con ese nombre'
+            });
+        }
 
         return res.status(500).json({
             mensaje: 'Error al actualizar la categoría'
