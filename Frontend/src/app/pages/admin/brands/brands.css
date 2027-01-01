@@ -1,0 +1,97 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+/* Tabla */
+.table th {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: 0.9rem;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+/* Botones */
+.btn {
+    transition: all 0.2s ease;
+}
+
+.btn-sm {
+    min-width: 34px;
+}
+
+/* Campos de búsqueda */
+.input-group-text {
+    border-right: 0;
+}
+
+.input-group .form-control {
+    border-left: 0;
+}
+
+.input-group .form-control:focus {
+    box-shadow: none;
+    border-color: #dee2e6;
+}
+
+/* Formularios */
+.form-control,
+.form-select {
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+}
+
+/* Modales */
+.modal {
+    overflow-y: auto;
+}
+
+.modal-content {
+    border-radius: 12px;
+}
+
+.modal-header,
+.modal-footer {
+    padding: 1rem 1.25rem;
+}
+
+/* Paginación */
+.pagination .page-link {
+    cursor: pointer;
+    color: #0d6efd;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+    cursor: not-allowed;
+}
+
+/* Diseño adaptable */
+@media (max-width: 768px) {
+    .card-header,
+    .card-footer {
+        padding: 1rem;
+    }
+
+    .table {
+        min-width: 750px;
+    }
+}

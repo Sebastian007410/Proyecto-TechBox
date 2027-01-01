@@ -59,6 +59,11 @@ export const routes: Routes = [
         path: 'categories',
         loadComponent: () =>
           import('./pages/admin/categories/categories').then(m => m.Categories)
+      },
+      {
+        path: 'brands',
+        loadComponent: () =>
+          import('./pages/admin/brands/brands').then(m => m.Brands)
       }
     ]
   },
