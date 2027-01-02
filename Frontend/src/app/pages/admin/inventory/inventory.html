@@ -1,1 +1,323 @@
-<p>inventory works!</p>
+<div class="container-fluid py-4">
+
+  <!-- Encabezado -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Gestión de inventario</h3>
+      <p class="text-muted mb-0">Controla las existencias y los movimientos de productos.</p>
+    </div>
+
+    <button class="btn btn-outline-primary" (click)="actualizarDatos()">
+      <i class="bi bi-arrow-clockwise me-2"></i>Actualizar
+    </button>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="mensaje" class="alert alert-success alert-dismissible fade show">
+    {{ mensaje }}
+    <button type="button" class="btn-close" (click)="mensaje = ''"></button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <!-- Pestañas -->
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <button class="nav-link"
+        [class.active]="pestanaActiva === 'inventario'"
+        (click)="pestanaActiva = 'inventario'">
+        <i class="bi bi-box-seam me-2"></i>Inventario
+      </button>
+    </li>
+
+    <li class="nav-item">
+      <button class="nav-link"
+        [class.active]="pestanaActiva === 'movimientos'"
+        (click)="pestanaActiva = 'movimientos'">
+        <i class="bi bi-clock-history me-2"></i>Historial de movimientos
+      </button>
+    </li>
+  </ul>
+
+  <!-- INVENTARIO -->
+  <div *ngIf="pestanaActiva === 'inventario'">
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">Existencias de productos</h5>
+      </div>
+
+      <div class="card-body">
+
+        <div *ngIf="cargando" class="text-center py-5">
+          <div class="spinner-border text-primary"></div>
+          <p class="text-muted mt-2">Cargando inventario...</p>
+        </div>
+
+        <div *ngIf="!cargando && inventario.length === 0"
+          class="text-center py-5">
+          <i class="bi bi-inbox fs-1 text-muted"></i>
+          <p class="text-muted mt-2">No hay registros de inventario.</p>
+        </div>
+
+        <div *ngIf="!cargando && inventario.length > 0"
+          class="table-responsive">
+
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Producto</th>
+                <th>SKU</th>
+                <th class="text-center">Stock actual</th>
+                <th class="text-center">Stock mínimo</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let producto of inventario">
+                <td>
+                  <div class="fw-semibold">{{ producto.nombre_producto }}</div>
+                </td>
+
+                <td>{{ producto.sku }}</td>
+
+                <td class="text-center">
+                  <span class="fw-bold">{{ producto.stock }}</span>
+                </td>
+
+                <td class="text-center">
+                  {{ producto.stock_minimo }}
+                </td>
+
+                <td class="text-center">
+                  <span class="badge"
+                    [ngClass]="obtenerClaseStock(producto)">
+                    {{ obtenerEstadoStock(producto) }}
+                  </span>
+                </td>
+
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+
+                    <button class="btn btn-outline-success"
+                      title="Registrar entrada"
+                      (click)="abrirModal(producto, 'ENTRADA')">
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+
+                    <button class="btn btn-outline-warning"
+                      title="Registrar salida"
+                      (click)="abrirModal(producto, 'SALIDA')">
+                      <i class="bi bi-dash-lg"></i>
+                    </button>
+
+                    <button class="btn btn-outline-primary"
+                      title="Ajustar stock"
+                      (click)="abrirModal(producto, 'AJUSTE')">
+                      <i class="bi bi-sliders"></i>
+                    </button>
+
+                    <button class="btn btn-outline-secondary"
+                      title="Modificar stock mínimo"
+                      (click)="abrirModalMinimo(producto)">
+                      <i class="bi bi-gear"></i>
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL DE MOVIMIENTOS -->
+  <div *ngIf="pestanaActiva === 'movimientos'">
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0">Historial de movimientos</h5>
+      </div>
+
+      <div class="card-body">
+
+        <div *ngIf="movimientos.length === 0"
+          class="text-center py-5">
+          <i class="bi bi-clock-history fs-1 text-muted"></i>
+          <p class="text-muted mt-2">Todavía no hay movimientos registrados.</p>
+        </div>
+
+        <div *ngIf="movimientos.length > 0"
+          class="table-responsive">
+
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>SKU</th>
+                <th>Tipo</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-center">Stock anterior</th>
+                <th class="text-center">Stock nuevo</th>
+                <th>Responsable</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let movimiento of movimientos">
+                <td>{{ movimiento.fecha_movimiento | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ movimiento.nombre_producto }}</td>
+                <td>{{ movimiento.sku }}</td>
+
+                <td>
+                  <span class="badge"
+                    [ngClass]="{
+                      'bg-success': movimiento.tipo_movimiento === 'ENTRADA',
+                      'bg-warning text-dark': movimiento.tipo_movimiento === 'SALIDA',
+                      'bg-primary': movimiento.tipo_movimiento === 'AJUSTE'
+                    }">
+                    {{ movimiento.tipo_movimiento }}
+                  </span>
+                </td>
+
+                <td class="text-center">{{ movimiento.cantidad }}</td>
+                <td class="text-center">{{ movimiento.stock_anterior }}</td>
+                <td class="text-center">{{ movimiento.stock_nuevo }}</td>
+                <td>{{ movimiento.usuario_responsable }}</td>
+                <td>{{ movimiento.motivo }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL DE MOVIMIENTOS -->
+<div *ngIf="mostrarModal" class="modal-backdrop-custom">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">
+          {{ tipoOperacion === 'ENTRADA' ? 'Registrar entrada' :
+             tipoOperacion === 'SALIDA' ? 'Registrar salida' :
+             'Ajustar inventario' }}
+        </h5>
+
+        <button type="button" class="btn-close"
+          (click)="cerrarModal()"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p class="text-muted">
+          Producto: <strong>{{ productoSeleccionado?.nombre_producto }}</strong>
+        </p>
+
+        <p>
+          Stock actual:
+          <strong>{{ productoSeleccionado?.stock }}</strong>
+        </p>
+
+        <div class="mb-3">
+          <label class="form-label">
+            {{ tipoOperacion === 'AJUSTE' ? 'Nuevo stock' : 'Cantidad' }}
+          </label>
+
+          <input type="number" class="form-control"
+            min="0"
+            [(ngModel)]="cantidad">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Motivo</label>
+          <textarea class="form-control" rows="3"
+            [(ngModel)]="motivo"
+            placeholder="Escribe el motivo del movimiento...">
+          </textarea>
+        </div>
+
+        <div *ngIf="errorFormulario" class="alert alert-danger">
+          {{ errorFormulario }}
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary"
+          (click)="cerrarModal()">
+          Cancelar
+        </button>
+
+        <button class="btn btn-primary"
+          [disabled]="guardando"
+          (click)="registrarMovimiento()">
+          <span *ngIf="guardando"
+            class="spinner-border spinner-border-sm me-2"></span>
+          Registrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE STOCK MÍNIMO -->
+<div *ngIf="mostrarModalMinimo" class="modal-backdrop-custom">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Modificar stock mínimo</h5>
+        <button type="button" class="btn-close"
+          (click)="mostrarModalMinimo = false"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p class="text-muted">
+          Producto: <strong>{{ productoSeleccionado?.nombre_producto }}</strong>
+        </p>
+
+        <div class="mb-3">
+          <label class="form-label">Nuevo stock mínimo</label>
+          <input type="number" min="0"
+            class="form-control"
+            [(ngModel)]="nuevoStockMinimo">
+        </div>
+
+        <div *ngIf="errorFormulario" class="alert alert-danger">
+          {{ errorFormulario }}
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary"
+          (click)="mostrarModalMinimo = false">
+          Cancelar
+        </button>
+
+        <button class="btn btn-primary"
+          [disabled]="guardando"
+          (click)="actualizarStockMinimo()">
+          Guardar cambios
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

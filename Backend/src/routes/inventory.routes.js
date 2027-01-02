@@ -13,6 +13,14 @@ router.get(
     inventoryController.getAllInventory
 );
 
+// Consultar historial de movimientos
+router.get(
+    '/movements',
+    verificarToken,
+    verificarRol('Administrador', 'Personal de almacen'),
+    inventoryController.getAllMovements
+);
+
 // Consultar inventario de un producto
 router.get(
     '/:id',
@@ -21,20 +29,36 @@ router.get(
     inventoryController.getInventoryByProduct
 );
 
-// Actualizar stock de un producto
-router.patch(
-    '/:id/stock',
-    verificarToken,
-    verificarRol('Administrador', 'Personal de almacen'),
-    inventoryController.updateStock
-);
-
-// Actualizar stock mínimo de un producto
+// Actualizar stock mínimo
 router.patch(
     '/:id/minimum-stock',
     verificarToken,
     verificarRol('Administrador', 'Personal de almacen'),
     inventoryController.updateMinimumStock
+);
+
+// Registrar entrada de productos
+router.post(
+    '/:id/entrada',
+    verificarToken,
+    verificarRol('Administrador', 'Personal de almacen'),
+    inventoryController.registrarEntrada
+);
+
+// Registrar salida de productos
+router.post(
+    '/:id/salida',
+    verificarToken,
+    verificarRol('Administrador', 'Personal de almacen'),
+    inventoryController.registrarSalida
+);
+
+// Registrar ajuste de inventario
+router.post(
+    '/:id/ajuste',
+    verificarToken,
+    verificarRol('Administrador', 'Personal de almacen'),
+    inventoryController.registrarAjuste
 );
 
 module.exports = router;

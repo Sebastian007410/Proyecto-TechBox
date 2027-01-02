@@ -1,0 +1,295 @@
+/* =========================================
+   CONTENEDOR PRINCIPAL
+========================================= */
+
+.container-fluid {
+  max-width: 100%;
+  padding-bottom: 30px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   TARJETAS
+========================================= */
+
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.card-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+  padding: 16px 20px;
+}
+
+/* =========================================
+   PESTAÑAS
+========================================= */
+
+.nav-tabs {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.nav-tabs .nav-link {
+  color: #6c757d;
+  font-weight: 500;
+  padding: 12px 18px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+.nav-tabs .nav-link:hover {
+  color: #0d6efd;
+}
+
+.nav-tabs .nav-link.active {
+  color: #0d6efd;
+  font-weight: 600;
+  background-color: #ffffff;
+  border-bottom: 3px solid #0d6efd;
+}
+
+/* =========================================
+   TABLAS
+========================================= */
+
+.table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: #495057;
+  white-space: nowrap;
+  padding: 14px 12px;
+  background-color: #f8f9fa;
+}
+
+.table tbody td {
+  font-size: 14px;
+  padding: 14px 12px;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* =========================================
+   ESTADOS DEL INVENTARIO
+========================================= */
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.btn {
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-group .btn {
+  min-width: 34px;
+}
+
+.btn-group .btn:hover {
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   MODALES PERSONALIZADOS
+========================================= */
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.modal-backdrop-custom .modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.modal-backdrop-custom .modal-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: #ffffff;
+  color: #212529;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+  opacity: 1;
+}
+
+/* Encabezado del modal */
+
+.modal-backdrop-custom .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-backdrop-custom .modal-title {
+  color: #212529;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Cuerpo del modal */
+
+.modal-backdrop-custom .modal-body {
+  padding: 24px;
+  background-color: #ffffff;
+}
+
+.modal-backdrop-custom .modal-body p {
+  margin-bottom: 12px;
+}
+
+/* Pie del modal */
+
+.modal-backdrop-custom .modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  background-color: #ffffff;
+  border-top: 1px solid #dee2e6;
+}
+
+.modal-backdrop-custom .modal-footer .btn {
+  margin: 0;
+  min-width: 100px;
+  padding: 9px 16px;
+}
+
+/* =========================================
+   FORMULARIOS
+========================================= */
+
+.modal-backdrop-custom .form-label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #343a40;
+}
+
+.modal-backdrop-custom .form-control {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  color: #212529;
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.modal-backdrop-custom .form-control:focus {
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+.modal-backdrop-custom textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+/* =========================================
+   MENSAJES DE VALIDACIÓN
+========================================= */
+
+.modal-backdrop-custom .alert {
+  font-size: 13px;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+/* =========================================
+   CARGA
+========================================= */
+
+.spinner-border {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .container-fluid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .table {
+    min-width: 900px;
+  }
+
+  .modal-backdrop-custom {
+    padding: 12px;
+  }
+
+  .modal-backdrop-custom .modal-dialog {
+    max-width: 100%;
+  }
+
+  .modal-backdrop-custom .modal-header,
+  .modal-backdrop-custom .modal-body {
+    padding: 18px;
+  }
+
+  .modal-backdrop-custom .modal-footer {
+    padding: 15px 18px;
+    gap: 10px;
+  }
+
+  .modal-backdrop-custom .modal-footer .btn {
+    min-width: 90px;
+  }
+
+  .btn-group .btn {
+    padding: 5px 8px;
+  }
+}
+

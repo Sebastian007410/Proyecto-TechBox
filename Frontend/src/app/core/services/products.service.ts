@@ -73,6 +73,3 @@ export class ProductsService {
     return this.http.patch(`${this.apiUrl}/${id}/status`, { estado });
   }
 }
-
-
-
